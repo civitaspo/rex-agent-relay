@@ -26,7 +26,7 @@ A relay must know which conversation the agent in the source pane is having. Rex
 
 ### SessionStart hooks (chosen)
 
-Claude Code and Codex both document SessionStart hooks. The hook receives `transcript_path` on stdin and inherits `REX_BLOCK` from the pane, which together give an exact mapping from pane to conversation. With `REX_SESSION`, the hook also asks Rex for the pane's foreground process.
+Claude Code and Codex both document SessionStart hooks. The hook receives `transcript_path` on stdin and inherits `REX_BLOCK` from the pane, which together give an exact mapping from pane to conversation. The hook finds the Rex session that contains the block and asks Rex for the pane's foreground process.
 
 We verified the hooks in Rex with Claude Code 2.1.305 and Codex 0.163.0 (daemon 0.166.0):
 
