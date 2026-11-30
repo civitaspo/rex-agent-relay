@@ -26,6 +26,14 @@ rex = {
   json = json,
   exec = exec,
   call = function(method, args)
+    if method == "session.list" then
+      return { sessions = { { session_id = "session:other" }, { session_id = "session:hook-test" } } }
+    end
+    if method == "session.attach" then return {} end
+    if method == "session.list_blocks" then
+      if args.session_id == "session:other" then return { blocks = { { block_id = "block:other" } } } end
+      return { blocks = { { block_id = "block:test-123" }, { block_id = "block:cli-789" } } }
+    end
     assert(method == "com.superlogical.terminal.process")
     assert(args.session_id == "session:hook-test")
     assert(args.block_id == "block:test-123" or args.block_id == "block:cli-789")
@@ -36,7 +44,6 @@ rex = {
 local root = assert(os.getenv("XDG_STATE_HOME"))
 local getenv, read = os.getenv, io.read
 os.getenv = function(name)
-  if name == "REX_SESSION" then return "session:hook-test" end
   if name == "REX_BLOCK" then return "block:cli-789" end
   return getenv(name)
 end
@@ -73,6 +80,7 @@ for _, args in ipairs({
   { "claude", 1.5, "block:test-123", payload },
   { "claude", 1, "not-a-block", payload },
   { "claude", 1, "block:test-123", { cwd = "/tmp", session_id = "s" } },
+  { "claude", 123, "block:missing", payload },
 }) do
   assert(not pcall(M.run, args[1], args[2], args[3], args[4], root))
 end

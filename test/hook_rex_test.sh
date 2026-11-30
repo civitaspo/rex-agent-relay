@@ -1,17 +1,25 @@
 #!/bin/sh
 set -eu
 if [ -z "${REX_BIN_DIR:-}" ]; then exit 0; fi
-: "${REX_SESSION:?Run this test in a Rex terminal}"
 : "${REX_BLOCK:?Run this test in a Rex terminal}"
 root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 state=$(mktemp -d)
 trap 'rm -rf "$state"' EXIT
 export XDG_STATE_HOME="$state"
 pid=$("$REX_BIN_DIR/rex" 'do' --json -e '
-  local terminal = assert(rex.call("com.superlogical.terminal.process", {
-    session_id = os.getenv("REX_SESSION"), block_id = os.getenv("REX_BLOCK"), args = {}
-  }))
-  return assert(terminal.foreground).pid
+  local block_id = os.getenv("REX_BLOCK")
+  for _, session in ipairs(assert(rex.call("session.list", {})).sessions) do
+    assert(rex.call("session.attach", { session_id = session.session_id }))
+    for _, block in ipairs(assert(rex.call("session.list_blocks", { session_id = session.session_id })).blocks) do
+      if block.block_id == block_id then
+        local terminal = assert(rex.call("com.superlogical.terminal.process", {
+          session_id = session.session_id, block_id = block_id, args = {}
+        }))
+        return assert(terminal.foreground).pid
+      end
+    end
+  end
+  error("pane not found")
 ')
 record=$state/rex-agent-relay/agents/${REX_BLOCK#block:}.json
 output=$(printf '%s' '{"transcript_path":"/tmp/rex-transcript.jsonl","cwd":"/tmp/rex-project","session_id":"rex-session"}' |

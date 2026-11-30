@@ -2,6 +2,20 @@ local M = {}
 
 local function nonempty(value) return type(value) == "string" and value ~= "" end
 
+-- Rex panes export REX_BLOCK but not REX_SESSION, so find the session that contains the block.
+local function session_of(block_id)
+  local listed, err = rex.call("session.list", {})
+  if not listed then error(tostring(err), 0) end
+  for _, session in ipairs(listed.sessions or {}) do
+    local attached = rex.call("session.attach", { session_id = session.session_id })
+    local blocks = attached and rex.call("session.list_blocks", { session_id = session.session_id })
+    for _, block in ipairs(blocks and blocks.blocks or {}) do
+      if block.block_id == block_id then return session.session_id end
+    end
+  end
+  error("cannot find the Rex session containing " .. block_id, 0)
+end
+
 function M.run(agent, pid, block_id, payload, state_home)
   if agent ~= "claude" and agent ~= "codex" then error("agent must be claude or codex", 0) end
   local process_id = tonumber(pid)
@@ -14,10 +28,8 @@ function M.run(agent, pid, block_id, payload, state_home)
     if not nonempty(payload[key]) then error("SessionStart payload is missing " .. key, 0) end
   end
 
-  local session_id = os.getenv("REX_SESSION")
-  if not nonempty(session_id) then error("REX_SESSION is required", 0) end
   local terminal, err =
-    rex.call("com.superlogical.terminal.process", { session_id = session_id, block_id = block_id, args = {} })
+    rex.call("com.superlogical.terminal.process", { session_id = session_of(block_id), block_id = block_id, args = {} })
   if not terminal then error(tostring(err), 0) end
   if not terminal.foreground or terminal.foreground.pid ~= process_id then return end
 
