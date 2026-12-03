@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.1.4] - 2026-12-03
+
+### ⚙️ Maintenance
+
+- chore(deps): update dependency aqua:kampfkarren/selene to v0.33.0 ([#79](https://github.com/civitaspo/rex-agent-relay/pull/79))
+- chore(deps): update jdx/mise-action action to v5.5.0 ([#81](https://github.com/civitaspo/rex-agent-relay/pull/81))
+- chore(deps): update dependency jdx/mise to v2026.12.0 ([#78](https://github.com/civitaspo/rex-agent-relay/pull/78))
+- chore(deps): update dependency jdx/mise to v2026.12.1 ([#82](https://github.com/civitaspo/rex-agent-relay/pull/82))
+
 ## [1.1.3] - 2026-11-30
 
 ### 🐛 Bug Fixes
